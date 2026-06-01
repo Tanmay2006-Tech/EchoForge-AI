@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* EchoForge cinematic palette */
+    --background: 231 73% 5%;       /* #050816 */
+    --foreground: 210 40% 98%;       /* #F8FAFC */
+    --card: 228 51% 8%;              /* #0B1020 */
+    --card-foreground: 210 40% 98%;
+    --popover: 228 51% 8%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 189 100% 50%;         /* #00D9FF cyan */
+    --primary-foreground: 231 73% 5%;
+    --secondary: 263 84% 58%;        /* #7C3AED violet */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 39% 11%;            /* #111827 */
+    --muted-foreground: 215 22% 70%;
+    --accent: 263 84% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 348 100% 67%;     /* #FF5A7A */
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 30% 16%;
+    --input: 220 30% 16%;
+    --ring: 189 100% 50%;
+    --radius: 0.75rem;
+  }
+  .dark { color-scheme: dark; }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html, body { @apply bg-background text-foreground; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { overflow-x: hidden; }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(11, 16, 32, 0.55);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .glass-strong {
+    background: rgba(8, 12, 28, 0.85);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .gradient-text {
+    background: linear-gradient(120deg, #00D9FF 0%, #7C3AED 50%, #FF5A7A 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gradient-text-cool {
+    background: linear-gradient(120deg, #00D9FF 0%, #7C3AED 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-cyan { box-shadow: 0 0 40px rgba(0, 217, 255, 0.35), 0 0 80px rgba(0, 217, 255, 0.15); }
+  .glow-violet { box-shadow: 0 0 40px rgba(124, 58, 237, 0.4); }
+  .glow-danger { box-shadow: 0 0 40px rgba(255, 90, 122, 0.4); }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(0, 217, 255, 0.15); border-radius: 999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(0, 217, 255, 0.35); }
+  .text-shadow-glow { text-shadow: 0 0 20px rgba(0, 217, 255, 0.5); }
+}
+
+@keyframes pulseGlow { 0%,100%{ opacity: 0.6; } 50%{ opacity: 1; } }
+.animate-pulseGlow { animation: pulseGlow 2.4s ease-in-out infinite; }
+
+@keyframes dashflow { to { stroke-dashoffset: -32; } }
+.animate-dashflow { animation: dashflow 1.6s linear infinite; }
+
+@keyframes drawIn {
+  0% { stroke-dashoffset: 200; opacity: 0; }
+  60% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.animate-drawIn { animation: drawIn 0.9s ease-out forwards; }
+
+/* Clerk dialog inline styling overrides */
+.clerk-shell .cl-internal-b3fm6y, .clerk-shell .cl-card { background: transparent !important; box-shadow: none !important; }
+.clerk-shell { color: #F8FAFC; }
+.clerk-shell input { background: rgba(255,255,255,0.04) !important; color: #F8FAFC !important; border-color: rgba(255,255,255,0.1) !important; }
+.clerk-shell .cl-formButtonPrimary { background: linear-gradient(135deg, #00D9FF, #7C3AED) !important; color: #050816 !important; font-weight: 700 !important; }
+.clerk-shell .cl-footer { background: transparent !important; }
