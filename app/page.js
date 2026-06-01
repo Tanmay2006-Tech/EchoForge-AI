@@ -1046,10 +1046,10 @@ function App() {
       for (const ln of lines) {
         const t = ln.trim();
         if (!t) continue;
-        try { onEvent(JSON.parse(t)); } catch (_) {}
+        onEvent(JSON.parse(t));
       }
     }
-    if (buf.trim()) { try { onEvent(JSON.parse(buf)); } catch (_) {} }
+    if (buf.trim()) onEvent(JSON.parse(buf));
   }
 
   const runSimulation = async (scenario, context) => {
@@ -1058,13 +1058,18 @@ function App() {
     try {
       const res = await fetch('/api/simulate-stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario, context }) });
       if (!res.ok || !res.body) throw new Error('stream failed');
+      let completed = false;
       await readNDJSON(res, (evt) => {
         if (evt.type === 'meta') applyMeta(evt.data);
         else if (evt.type === 'skeleton') applySkeleton(evt.data.branches);
         else if (evt.type === 'branch') applyBranch(evt.data);
-        else if (evt.type === 'done') finishStream(evt.data?.id);
+        else if (evt.type === 'done') {
+          completed = true;
+          finishStream(evt.data?.id);
+        }
         else if (evt.type === 'error') throw new Error(evt.message);
       });
+      if (!completed) throw new Error('Simulation stream ended before completion');
       toast.success('All branches detailed.', { id: tId, description: '5 futures generated in parallel' });
       loadHistory();
     } catch (e) {

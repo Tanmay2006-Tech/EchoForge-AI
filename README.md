@@ -197,6 +197,9 @@ CLERK_SECRET_KEY=
 MONGODB_URI=
 
 GROQ_API_KEY=
+LLM_BASE_URL=https://api.groq.com/openai/v1
+SIM_MODEL=llama-3.3-70b-versatile
+DEBATE_MODEL=llama-3.3-70b-versatile
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```

@@ -46,8 +46,8 @@ export async function OPTIONS() {
 }
 
 // ---------- helpers ----------
-const SIM_MODEL = process.env.SIM_MODEL || 'gpt-4o';
-const DEBATE_MODEL = process.env.DEBATE_MODEL || 'gpt-4o';
+const SIM_MODEL = process.env.SIM_MODEL || 'llama-3.3-70b-versatile';
+const DEBATE_MODEL = process.env.DEBATE_MODEL || 'llama-3.3-70b-versatile';
 
 function normalizeSkeleton(raw, scenario) {
   const horizon = raw?.horizon || '12-18 months';
