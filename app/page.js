@@ -84,9 +84,9 @@ function TopBar({ onOpenHistory, onNew, mode, setMode, isAuthed, user, stats, on
             <History className="w-4 h-4" />
           </Button>
           <div className="flex items-center gap-2.5">
-            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D9FF] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-[#00D9FF]/40">
-              <Sparkles className="w-4 h-4 text-[#050816]" />
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#00D9FF] to-[#7C3AED] blur-md opacity-60 -z-10" />
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#050816] flex items-center justify-center shadow-lg shadow-[#00D9FF]/40 ring-1 ring-white/10">
+              <img src="/favicon.png" alt="EchoForge AI logo" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#00D9FF]/40 to-[#7C3AED]/40 blur-md opacity-60 -z-10" />
             </div>
             <div>
               <div className="text-base font-bold tracking-tight leading-none">EchoForge<span className="text-[#00D9FF]"> AI</span></div>

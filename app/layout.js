@@ -6,6 +6,13 @@ import AmbientBackground from '@/components/echoforge/AmbientBackground';
 export const metadata = {
   title: 'EchoForge AI — Decision Intelligence Operating System',
   description: 'AI-powered alternate reality simulation engine for founders, CTOs and product leaders.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 };
 
 const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;

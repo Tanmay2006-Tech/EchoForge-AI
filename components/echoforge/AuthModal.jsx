@@ -52,8 +52,8 @@ export default function AuthModal({ open, onClose, clerkEnabled }) {
               </button>
               <div className="px-6 pt-6 pb-4">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D9FF] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-cyan-500/30">
-                    <Sparkles className="w-4 h-4 text-[#050816]" />
+                  <div className="w-9 h-9 rounded-xl overflow-hidden bg-[#050816] flex items-center justify-center shadow-lg shadow-cyan-500/30 ring-1 ring-white/10">
+                    <img src="/favicon.png" alt="EchoForge AI logo" className="w-full h-full object-cover" />
                   </div>
                   <div>
                     <div className="text-xs uppercase tracking-widest text-[#00D9FF]">Workspace access</div>
