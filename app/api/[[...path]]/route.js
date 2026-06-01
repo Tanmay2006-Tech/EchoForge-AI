@@ -20,7 +20,12 @@ async function getDb() {
   if (db) return db;
   if (!connectPromise) {
     connectPromise = (async () => {
-      client = new MongoClient(process.env.MONGO_URL);
+      const uri = process.env.MONGODB_URI;
+      console.log('Mongo URI exists:', !!uri);
+      if (!uri) {
+        throw new Error('MONGODB_URI is missing');
+      }
+      client = new MongoClient(uri);
       await client.connect();
       db = client.db(process.env.DB_NAME);
       return db;
