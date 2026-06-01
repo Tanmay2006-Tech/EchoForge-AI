@@ -151,18 +151,18 @@ async function handle(request, { params }) {
   const method = request.method;
 
   try {
-    const database = await getDb();
-    const userId = await getServerUserId();
-    const isGuest = !userId;
-
     // health
     if ((route === '/' || route === '/root') && method === 'GET') {
-      return cors(NextResponse.json({ message: 'EchoForge AI online', version: '1.2.0', clerk: CLERK_ENABLED, authed: !isGuest }));
+      return cors(NextResponse.json({ message: 'EchoForge AI online', version: '1.2.0', clerk: CLERK_ENABLED, authed: false }));
     }
+
+    const userId = await getServerUserId();
+    const isGuest = !userId;
 
     // ---- GET /api/me  (auth/workspace status + stats)
     if (route === '/me' && method === 'GET') {
       const stats = isGuest ? { futures: 0, active: 0, hours: 0 } : (async () => {
+        const database = await getDb();
         const total = await database.collection('simulations').countDocuments({ userId });
         const recent = await database.collection('simulations').countDocuments({ userId, createdAt: { $gte: new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString() } });
         return { futures: total, active: recent, hours: Math.round(total * 1.5) };
@@ -190,7 +190,10 @@ async function handle(request, { params }) {
           const hb = setInterval(() => emit({ type: 'ping', t: Date.now() }), 8000);
           try {
             const doc = await runSimulationStreaming({ scenario, context, emit });
-            if (!isGuest) await database.collection('simulations').insertOne({ ...doc, userId });
+            if (!isGuest) {
+              const database = await getDb();
+              await database.collection('simulations').insertOne({ ...doc, userId });
+            }
             emit({ type: 'done', data: { id: doc.id, persisted: !isGuest } });
           } catch (err) {
             emit({ type: 'error', message: String(err?.message || err) });
@@ -229,7 +232,10 @@ async function handle(request, { params }) {
             const runSide = async (side, scenario) => {
               const wrap = (o) => emit({ ...o, side, scenario });
               const doc = await runSimulationStreaming({ scenario, context: '', emit: wrap });
-              if (!isGuest) await database.collection('simulations').insertOne({ ...doc, userId, comparePair: true });
+              if (!isGuest) {
+                const database = await getDb();
+                await database.collection('simulations').insertOne({ ...doc, userId, comparePair: true });
+              }
               emit({ type: 'side-done', side, data: { id: doc.id, persisted: !isGuest } });
               return doc;
             };
@@ -276,13 +282,17 @@ async function handle(request, { params }) {
       }
       const events = [];
       const doc = await runSimulationStreaming({ scenario, context, emit: (e) => events.push(e) });
-      if (!isGuest) await database.collection('simulations').insertOne({ ...doc, userId });
+      if (!isGuest) {
+        const database = await getDb();
+        await database.collection('simulations').insertOne({ ...doc, userId });
+      }
       return cors(NextResponse.json({ ...doc, persisted: !isGuest }));
     }
 
     // ----- GET /api/simulations
     if (route === '/simulations' && method === 'GET') {
       if (isGuest) return cors(NextResponse.json([]));
+      const database = await getDb();
       const docs = await database.collection('simulations')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ createdAt: -1 })
@@ -296,12 +306,14 @@ async function handle(request, { params }) {
       const id = path[1];
       if (method === 'GET') {
         if (isGuest) return cors(NextResponse.json({ error: 'guest mode - not persisted' }, { status: 404 }));
+        const database = await getDb();
         const doc = await database.collection('simulations').findOne({ id, userId }, { projection: { _id: 0 } });
         if (!doc) return cors(NextResponse.json({ error: 'not found' }, { status: 404 }));
         return cors(NextResponse.json(doc));
       }
       if (method === 'DELETE') {
         if (isGuest) return cors(NextResponse.json({ ok: true, guest: true }));
+        const database = await getDb();
         await database.collection('simulations').deleteOne({ id, userId });
         return cors(NextResponse.json({ ok: true }));
       }
@@ -315,11 +327,11 @@ async function handle(request, { params }) {
       if (!simulationId || !branchId) {
         return cors(NextResponse.json({ error: 'simulationId and branchId required' }, { status: 400 }));
       }
-      const sim = await database.collection('simulations').findOne({ id: simulationId }, { projection: { _id: 0 } });
       // Debate is allowed for any sim the caller can identify; for persisted sims, also enforce ownership.
-      let resolvedSim = sim;
-      if (!resolvedSim && body?.simulation) {
-        resolvedSim = body.simulation; // allow guest to pass full sim doc
+      let resolvedSim = body?.simulation || null; // allow guest to pass full sim doc
+      if (!resolvedSim) {
+        const database = await getDb();
+        resolvedSim = await database.collection('simulations').findOne({ id: simulationId }, { projection: { _id: 0 } });
       }
       if (!resolvedSim) return cors(NextResponse.json({ error: 'simulation not found' }, { status: 404 }));
       if (resolvedSim.userId && !isGuest && resolvedSim.userId !== userId) {
